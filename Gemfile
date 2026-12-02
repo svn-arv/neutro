@@ -82,7 +82,7 @@ gem "rubyzip", "~> 3.4"
 gem "pdf-reader", "~> 2.15"
 
 # Answers come back as markdown; models reach for lists, tables and bold.
-gem "commonmarker", "~> 2.0"
+gem "commonmarker", "~> 2.10"
 
 # pgvector similarity search on document_chunks.embedding
 gem "neighbor", "~> 1.2"
