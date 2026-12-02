@@ -1,0 +1,40 @@
+<% content_for :title, "Unanswered questions" %>
+
+<div class="mx-auto max-w-3xl px-5 py-10">
+  <div class="flex items-baseline justify-between">
+    <h1 class="text-xl font-semibold tracking-tight">Unanswered questions</h1>
+    <p class="label"><%= pluralize(@unanswered_questions.length, "question") %></p>
+  </div>
+
+  <% if @unanswered_questions.any? %>
+    <ul id="unanswered" class="mt-6 divide-y divide-line rounded-xl border border-line">
+      <% @unanswered_questions.each do |unanswered_question| %>
+        <li class="flex items-baseline justify-between gap-4 px-4 py-3">
+          <span class="text-[13.5px]"><%= unanswered_question.question %></span>
+          <span class="flex shrink-0 items-baseline gap-3 text-[13px] text-muted">
+            <span class="font-semibold tabular-nums text-ink"><%= pluralize(unanswered_question.times_asked, "ask") %></span>
+            <span><%= l(unanswered_question.last_asked_at.to_date, format: "%-d %B") %></span>
+            <span><%= { nothing_retrieved: "nothing retrieved",
+                        nothing_close: "nothing close",
+                        not_covered: "docs did not answer",
+                        marked_unhelpful: "marked unhelpful" }[unanswered_question.shortfall] %></span>
+          </span>
+        </li>
+      <% end %>
+    </ul>
+
+    <p class="mt-4 text-[13px] text-muted">
+      Questions this organization's documents did not answer, most asked first, so the
+      one at the top is the document worth writing next. "Nothing close" means no
+      document came near the question; "docs did not answer" means one did and the
+      answer was not in it, which is a document to fix rather than write. "Marked
+      unhelpful" means an answer was given and the person who asked said it was wrong,
+      which is the only kind here that a person decided rather than the search.
+    </p>
+  <% else %>
+    <div class="mt-6 rounded-xl border border-dashed border-line bg-tone px-5 py-10 text-center">
+      <p class="text-[13.5px] text-muted">Nothing unanswered yet.</p>
+      <p class="mt-1 text-[13px] text-faint">Every question the docs failed to answer lands here, counted, so the backlog is written by the people asking rather than guessed at.</p>
+    </div>
+  <% end %>
+</div>

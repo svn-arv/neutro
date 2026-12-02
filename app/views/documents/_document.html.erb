@@ -1,0 +1,6 @@
+<%# The row is a Turbo Stream broadcast target: the id has to stay dom_id(document). %>
+<li id="<%= dom_id(document) %>" class="flex items-center gap-3 px-4 py-3">
+  <%= link_to document.title, document_path(document), class: "truncate text-[13.5px] font-medium text-ink no-underline hover:underline" %>
+  <span class="truncate font-mono text-[10.5px] text-faint"><%= document.source_filename %></span>
+  <span class="chip chip-<%= document.status %> ml-auto shrink-0"><%= document.status %></span>
+</li>

@@ -1,0 +1,20 @@
+<% content_for :title, "Join #{@invitation.account.name}" %>
+
+<div class="mx-auto max-w-md px-5 py-16 text-center">
+  <span class="mx-auto grid size-10 place-items-center rounded-full bg-accent-soft text-sm font-bold text-accent">
+    <%= @invitation.account.name.first.upcase %>
+  </span>
+  <h1 class="mt-4 text-xl font-semibold tracking-tight">Join <%= @invitation.account.name %></h1>
+  <p class="mt-2 text-[13px] text-muted">
+    <%= @invitation.invited_by.email %> invited you as a <%= @invitation.role %>.
+  </p>
+
+  <% if current_user.email == @invitation.email %>
+    <%= button_to "Accept invitation", accept_invitation_path(@invitation.token), class: "btn mt-7" %>
+  <% else %>
+    <p class="mt-7 rounded-xl border border-flag-line bg-flag-soft px-4 py-3 text-left text-[13px] text-flag">
+      This invitation was issued to <%= @invitation.email %>, but you are signed in as
+      <%= current_user.email %>. Sign in with the invited address to accept.
+    </p>
+  <% end %>
+</div>

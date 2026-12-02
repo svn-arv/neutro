@@ -1,0 +1,102 @@
+<% content_for :title, "Google Drive" %>
+
+<div class="mx-auto max-w-2xl px-5 py-10">
+  <h1 class="text-xl font-semibold tracking-tight">Google Drive</h1>
+
+  <% if @connection.nil? %>
+    <p class="mt-2 text-[13px] text-muted">
+      One folder, chosen by you. Everything readable inside it becomes answerable by
+      everyone in this organization, whatever it is shared with in Drive. Nothing is
+      imported until you have seen the list.
+    </p>
+
+    <% if admin? %>
+      <%= form_with url: drive_path, class: "mt-6 space-y-4" do |f| %>
+        <%= f.submit "Connect Google Drive", class: "btn" %>
+        <div>
+          <%= label_tag :folder, "Or paste a folder link, for anything browsing cannot reach", class: "label" %>
+          <%= text_field_tag :folder, nil, class: "field mt-1.5",
+                placeholder: "https://drive.google.com/drive/folders/..." %>
+        </div>
+      <% end %>
+    <% else %>
+      <p class="mt-6 text-[13px] text-muted">Only owners and admins can connect a folder.</p>
+    <% end %>
+
+  <% elsif @expired %>
+    <p class="mt-5 rounded-lg border border-alert-line bg-alert-soft px-4 py-3 text-[13px] text-alert">
+      Google is no longer honouring this connection. <%= @expired %>
+    </p>
+    <% if admin? %>
+      <%= button_to "Reconnect Google Drive", drive_path, class: "btn mt-6" %>
+    <% end %>
+
+  <% elsif @error %>
+    <p class="mt-5 rounded-lg border border-alert-line bg-alert-soft px-4 py-3 text-[13px] text-alert">
+      We could not read that folder. <%= @error %>
+    </p>
+
+  <% else %>
+    <p class="mt-2 text-[13px] text-muted">
+      Connected by <%= @connection.connected_by.email %>. Open a folder to look inside it;
+      the one on screen is the one that gets imported.
+    </p>
+
+    <div class="mt-7 flex items-baseline gap-3">
+      <h2 class="text-[15px] font-semibold"><%= @folder["name"] %></h2>
+      <% if admin? && (parent = @folder["parents"]&.first) %>
+        <%= link_to "Up one folder", drive_path(in: parent), class: "text-[12.5px] text-accent no-underline hover:underline" %>
+      <% end %>
+    </div>
+
+    <% if admin? && @folders.any? %>
+      <ul class="mt-3 divide-y divide-line rounded-lg border border-line">
+        <% @folders.each do |folder| %>
+          <li class="px-4 py-2.5 text-[13px]">
+            <%= link_to folder.name, drive_path(in: folder.id), class: "text-accent no-underline hover:underline" %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <% importable, skipped = @files.partition(&:importable?) %>
+
+    <section class="mt-6">
+      <h3 class="text-[13.5px] font-semibold"><%= pluralize(importable.size, "document") %> to import</h3>
+      <ul class="mt-3 divide-y divide-line rounded-lg border border-line">
+        <% importable.each do |file| %>
+          <li class="flex items-center justify-between px-4 py-2.5 text-[13px]">
+            <span class="text-ink"><%= file.name %></span>
+            <span class="text-[12px] text-faint"><%= file.kind %></span>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+
+    <% if skipped.any? %>
+      <section class="mt-6">
+        <h3 class="text-[13.5px] font-semibold"><%= pluralize(skipped.size, "item") %> left out</h3>
+        <p class="mt-1.5 text-[12.5px] text-faint">
+          Only Google Docs, <span class="font-mono text-[12px]">.md</span> and
+          <span class="font-mono text-[12px]">.pdf</span> files are read, and only from
+          this folder itself.
+        </p>
+        <ul class="mt-3 space-y-1 text-[12.5px] text-muted">
+          <% skipped.each do |file| %>
+            <li><%= file.name %> <span class="text-faint">(<%= file.kind %>)</span></li>
+          <% end %>
+        </ul>
+      </section>
+    <% end %>
+
+    <% if admin? %>
+      <div class="mt-8 flex items-center gap-3">
+        <%= button_to "Import #{@folder['name']}", drive_import_path,
+              params: { folder_id: @folder["id"] }, class: "btn" %>
+        <%= button_to "Disconnect", drive_path, method: :delete,
+              form: { data: { turbo_confirm: "Disconnect Drive? Documents already imported stay." } },
+              class: "text-[13px] text-muted no-underline hover:text-ink" %>
+      </div>
+    <% end %>
+  <% end %>
+</div>

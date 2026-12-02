@@ -1,0 +1,28 @@
+<%# Ordered by last use rather than by creation, so a conversation returned to
+    after a week climbs back to the top. Capped on small screens, where the three
+    columns stack and an uncapped list would push the composer off the page. %>
+<nav class="max-h-44 min-h-0 overflow-y-auto border-b border-line bg-tone px-3 py-4 lg:max-h-none lg:border-r lg:border-b-0">
+  <%= link_to "New conversation", ask_path, class: "btn w-full" %>
+
+  <p class="label mt-5 px-2">Conversations</p>
+
+  <div data-conversation-list>
+    <% conversations.each do |conversation| %>
+      <% here = conversation == current %>
+      <div class="group mt-1 flex items-center rounded-lg <%= here ? "bg-accent-soft" : "hover:bg-line/50" %>">
+        <%= link_to conversation.display_title, conversation_path(conversation), title: conversation.display_title,
+              class: "min-w-0 flex-1 truncate px-2 py-1.5 text-[12.5px] no-underline #{here ? "font-semibold text-accent" : "text-muted"}" %>
+        <%= button_to conversation_path(conversation), method: :delete, "aria-label": "Delete conversation",
+              class: "mr-1 shrink-0 cursor-pointer rounded px-1.5 text-[15px] leading-none text-faint opacity-0 transition group-hover:opacity-100 hover:text-flag",
+              form: { data: { turbo_confirm: "Delete this conversation?" } } do %>&times;<% end %>
+      </div>
+    <% end %>
+  </div>
+
+  <% if conversations.empty? %>
+    <p class="mt-2 px-2 text-[12.5px] text-faint">
+      Conversations collect here. Each one carries its own context, so a follow-up
+      cannot pick up a thread you left last week.
+    </p>
+  <% end %>
+</nav>

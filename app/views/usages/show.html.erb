@@ -1,0 +1,51 @@
+<% content_for :title, "Usage" %>
+
+<div class="mx-auto max-w-3xl px-5 py-10">
+  <div class="flex items-baseline justify-between">
+    <h1 class="text-xl font-semibold tracking-tight">Usage</h1>
+    <p class="label"><%= l(@period_start, format: "%B %Y") %></p>
+  </div>
+
+  <div class="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-4">
+    <% [["Embedding tokens", number_with_delimiter(current_account.metered("embedding_tokens"))],
+        ["Answer tokens", number_with_delimiter(current_account.metered("generation_tokens"))],
+        ["Documents", number_with_delimiter(@documents_count)],
+        ["Chunks", number_with_delimiter(@chunks_count)]].each do |label, value| %>
+      <div class="bg-canvas p-4">
+        <p class="label"><%= label %></p>
+        <p class="mt-1 text-2xl font-semibold tabular-nums"><%= value %></p>
+      </div>
+    <% end %>
+  </div>
+
+  <p class="mt-4 text-[13px] text-muted">
+    Counted for this organization only, resetting each calendar month. Answer tokens
+    include the model's own reasoning, which is billed even though it never appears
+    in the answer.
+  </p>
+
+  <div class="mt-8 flex items-baseline justify-between">
+    <h2 class="text-base font-semibold tracking-tight">Questions</h2>
+    <p class="label"><%= l(Date.current, format: "%-d %B") %></p>
+  </div>
+
+  <div class="mt-3 rounded-xl border border-line bg-canvas p-4">
+    <p class="label">Answered today</p>
+    <p id="questions-today" class="mt-1 text-2xl font-semibold tabular-nums">
+      <%= number_with_delimiter(@questions_today) %>
+    </p>
+  </div>
+
+  <%# Nothing in the app refuses a question; the upstream key's own limit does. Which
+      key that is decides whether the limit is this organization's or everyone's. %>
+  <p class="mt-4 text-[13px] text-muted">
+    <% if current_account.ai_api_key.present? %>
+      Spending is capped on its own upstream key, so no other organization's questions
+      can use it up. Answers stop rather than degrade when it runs out.
+    <% else %>
+      Spending is capped on one key shared with every organization on this deployment,
+      not on a limit of your own, and it is spent in the order requests arrive. Answers
+      stop rather than degrade when it runs out.
+    <% end %>
+  </p>
+</div>

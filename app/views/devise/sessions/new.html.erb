@@ -1,0 +1,42 @@
+<% content_for :title, "Sign in" %>
+
+<div class="mx-auto flex h-full max-w-sm flex-col justify-center px-5 py-16">
+  <p class="text-center text-lg font-bold">neutro<i class="not-italic text-accent">.</i></p>
+  <h1 class="mt-6 text-center text-xl font-semibold tracking-tight">Sign in</h1>
+
+  <%= form_with model: resource, as: resource_name, url: session_path(resource_name), class: "mt-6 space-y-4" do |f| %>
+    <div>
+      <%= f.label :email, class: "label" %>
+      <%= f.email_field :email, autofocus: true, autocomplete: "email", class: "field mt-1" %>
+    </div>
+
+    <div>
+      <%= f.label :password, class: "label" %>
+      <%= f.password_field :password, autocomplete: "current-password", class: "field mt-1" %>
+    </div>
+
+    <% if devise_mapping.rememberable? %>
+      <label class="flex items-center gap-2 text-[13px] text-muted">
+        <%= f.check_box :remember_me, class: "size-3.5 rounded border-line text-accent focus:ring-accent-soft" %>
+        Stay signed in
+      </label>
+    <% end %>
+
+    <%= f.submit "Sign in", class: "btn w-full" %>
+  <% end %>
+
+
+  <%= button_to user_google_oauth2_omniauth_authorize_path,
+        data: { turbo: false },
+        class: "btn-quiet mt-3 flex w-full items-center justify-center gap-2" do %>
+    <svg viewBox="0 0 18 18" class="size-[15px]" aria-hidden="true">
+      <path fill="#4285F4" d="M17.6 9.2c0-.6-.05-1.2-.16-1.75H9v3.34h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.57z"/>
+      <path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.95v2.33A9 9 0 0 0 9 18z"/>
+      <path fill="#FBBC05" d="M3.97 10.72a5.4 5.4 0 0 1 0-3.44V4.95H.95a9 9 0 0 0 0 8.1l3.02-2.33z"/>
+      <path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.59C13.46.9 11.43 0 9 0A9 9 0 0 0 .95 4.95l3.02 2.33C4.68 5.16 6.66 3.58 9 3.58z"/>
+    </svg>
+    Continue with Google
+  <% end %>
+
+  <%= render "devise/shared/links" %>
+</div>

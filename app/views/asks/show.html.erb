@@ -1,0 +1,33 @@
+<% content_for :title, "Ask" %>
+<% last_answer = @messages.reverse.find { |m| m.answer? && m.answered? } %>
+
+<%= turbo_stream_from @conversation, :thread if @conversation %>
+
+<div class="grid h-full grid-cols-1 lg:grid-cols-[240px_1.1fr_0.9fr]" data-controller="citations ask">
+  <%= render "conversations", conversations: @conversations, current: @conversation %>
+
+  <%# Conversation. Each question retrieves on its own; earlier turns are transcript, not context. %>
+  <section class="flex min-h-0 flex-col lg:border-r lg:border-line">
+    <div class="min-h-0 flex-1 overflow-y-auto px-6 py-8"
+         data-citations-target="thread" data-ask-target="thread">
+      <p class="text-[13px] text-muted">
+        Every answer stays tethered to its evidence. Click a citation number to jump to the source.
+      </p>
+
+      <% @messages.each do |message| %>
+        <%= render "message", message: message, linked: message == last_answer %>
+      <% end %>
+
+      <% if @messages.empty? %>
+        <div class="mt-10 rounded-xl border border-dashed border-line bg-tone px-5 py-8 text-center">
+          <p class="text-[13px] text-muted">Ask anything your team has written down.</p>
+          <p class="mt-1 text-[12.5px] text-faint">Answers cite the document and heading they came from, and say so when nothing covers the question.</p>
+        </div>
+      <% end %>
+    </div>
+
+    <%= render "composer", conversation: @conversation, pending: @pending, account: current_account %>
+  </section>
+
+  <%= render "evidence", sources: @sources %>
+</div>

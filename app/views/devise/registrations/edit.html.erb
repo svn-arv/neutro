@@ -1,0 +1,47 @@
+<% content_for :title, "Account settings" %>
+
+<div class="mx-auto max-w-sm px-5 py-14">
+  <h1 class="text-xl font-semibold tracking-tight">Account settings</h1>
+
+  <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put, class: "mt-6 space-y-4" }) do |f| %>
+    <%= render "devise/shared/error_messages", resource: resource %>
+
+    <div>
+      <%= f.label :email, class: "label" %>
+      <%= f.email_field :email, autofocus: true, autocomplete: "email", class: "field mt-1" %>
+    </div>
+
+    <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
+      <p class="text-[13px] text-muted">Waiting on confirmation for <%= resource.unconfirmed_email %>.</p>
+    <% end %>
+
+    <div>
+      <%= f.label :password, class: "label" %>
+      <%= f.password_field :password, autocomplete: "new-password", class: "field mt-1" %>
+      <p class="mt-1.5 text-[12px] text-faint">
+        Leave blank to keep the current one<%= ". #{@minimum_password_length} characters minimum" if @minimum_password_length %>.
+      </p>
+    </div>
+
+    <div>
+      <%= f.label :password_confirmation, "Confirm password", class: "label" %>
+      <%= f.password_field :password_confirmation, autocomplete: "new-password", class: "field mt-1" %>
+    </div>
+
+    <div>
+      <%= f.label :current_password, "Current password", class: "label" %>
+      <%= f.password_field :current_password, autocomplete: "current-password", class: "field mt-1" %>
+      <p class="mt-1.5 text-[12px] text-faint">Needed to confirm any change.</p>
+    </div>
+
+    <%= f.submit "Update", class: "btn" %>
+  <% end %>
+
+  <div class="mt-10 border-t border-line pt-6">
+    <p class="label">Danger zone</p>
+    <p class="mt-2 text-[13px] text-muted">Deleting your account removes your memberships. Documents stay with their organization.</p>
+    <%= button_to "Delete my account", registration_path(resource_name), method: :delete,
+          class: "btn-quiet mt-3 border-alert-line text-alert hover:bg-alert-soft",
+          data: { turbo_confirm: "Delete your account? This cannot be undone." } %>
+  </div>
+</div>

@@ -1,0 +1,186 @@
+@import "tailwindcss";
+
+/*
+ * Neutro's design language (UI draft 06, crowned 2026-08-04): flat surfaces,
+ * hairline rules, one teal accent, evidence always beside the answer. Replaces
+ * the embossed system inherited from Wagee.
+ */
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("inter-latin-variable.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Space Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("space-mono-latin-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Space Mono";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("space-mono-latin-700.woff2") format("woff2");
+}
+
+@theme {
+  --color-canvas: #ffffff;
+  --color-tone: #f6f5f2;
+  --color-line: #e7e5e0;
+  --color-ink: #1a1915;
+  --color-muted: #6e6c65;
+  --color-faint: #a5a29a;
+  --color-accent: #0f766e;
+  --color-accent-soft: #e9f5f3;
+  --color-highlight: #fff3c4;
+  --color-flag: #92610c;
+  --color-flag-soft: #fdf6e7;
+  --color-flag-line: #f0dcb0;
+  /* Text on a filled surface: the ink buttons, the question bubble, the citation
+     badge on accent. Not simply white, because ink and accent are not both dark
+     in every theme. */
+  --color-on-fill: #ffffff;
+  /* Something went wrong. Distinct from flag, which is the softer "no document
+     covers this" and must not read as a failure. */
+  --color-alert: #b91c1c;
+  --color-alert-soft: #fef2f2;
+  --color-alert-line: #fecaca;
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Space Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/*
+ * The same tokens, warmed to match the light theme rather than going neutral
+ * grey. Every utility reads them through var(), so nothing below here and
+ * nothing in any template has to know that a second theme exists.
+ *
+ * One selector, not a media query as well: the script in <head> resolves
+ * "follow my system" and always stamps a concrete data-theme before first
+ * paint. That keeps the palette written once, and it is what the toggle needs
+ * anyway. The cost is that with JavaScript off the app stays light.
+ */
+:root {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-canvas: #1a1915;
+  --color-tone: #22201b;
+  --color-line: #34312a;
+  --color-ink: #f4f2ec;
+  --color-muted: #a8a49b;
+  --color-faint: #77736b;
+  --color-accent: #4fd1c5;
+  --color-accent-soft: #14312e;
+  --color-highlight: #4a3f14;
+  --color-flag: #e2b263;
+  --color-flag-soft: #2b2317;
+  --color-flag-line: #4b3d23;
+  --color-on-fill: #1a1915;
+  --color-alert: #f2a0a0;
+  --color-alert-soft: #2c1a1a;
+  --color-alert-line: #4e2828;
+}
+
+@layer components {
+  /* Small uppercase mono label: section headers, counts, statuses. */
+  .label {
+    @apply font-mono text-[10.5px] uppercase tracking-[0.06em] text-muted;
+  }
+
+  .btn {
+    @apply inline-flex cursor-pointer items-center justify-center rounded-lg bg-ink px-4 py-2 text-sm font-medium text-on-fill transition hover:opacity-90;
+  }
+
+  .btn-quiet {
+    @apply inline-flex cursor-pointer items-center justify-center rounded-lg border border-line bg-canvas px-4 py-2 text-sm font-medium text-ink transition hover:bg-tone;
+  }
+
+  .field {
+    @apply w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink outline-none transition placeholder:text-faint focus:border-accent focus:ring-3 focus:ring-accent-soft;
+  }
+
+  /* Rendered answers. Models reach for lists, tables and emphasis, and raw
+     markdown syntax on screen reads as a bug. */
+  .answer :where(p + p, ul, ol, table, pre, blockquote) {
+    @apply mt-2.5;
+  }
+  .answer :where(ul, ol) {
+    @apply space-y-1 pl-5;
+  }
+  .answer ul { @apply list-disc; }
+  .answer ol { @apply list-decimal; }
+  .answer :where(h1, h2, h3, h4) { @apply mt-3 font-semibold; }
+  .answer strong { @apply font-semibold; }
+  .answer code {
+    @apply rounded bg-tone px-1 py-0.5 font-mono text-[12px];
+  }
+  .answer pre {
+    @apply overflow-x-auto rounded-lg bg-tone p-3;
+  }
+  .answer pre code { @apply bg-transparent p-0; }
+  .answer blockquote { @apply border-l-[3px] border-line pl-3 text-muted; }
+  .answer table { @apply w-full border-collapse text-[12.5px]; }
+  .answer :where(th, td) { @apply border border-line px-2 py-1 text-left; }
+  .answer th { @apply bg-tone font-semibold; }
+  .answer a { @apply text-accent underline; }
+  .answer .citation { @apply font-medium no-underline; }
+
+  /* The clicked source, pointed at briefly rather than left selected. The ring
+     used to be accent-soft on a tone panel, two pale colours a shade apart, so
+     the card you landed on looked much like the ones you did not. */
+  .source.lit {
+    @apply border-accent bg-accent-soft ring-2 ring-accent;
+  }
+
+  /* Waiting, shown in the thread under the question it belongs to. Three dots
+     rather than a spinner, because it sits in an answer bubble and stands for
+     the answer being written. */
+  .thinking-dot {
+    @apply inline-block size-1.5 rounded-full bg-faint;
+    animation: thinking 1.4s ease-in-out infinite;
+  }
+  .thinking-dot:nth-child(2) { animation-delay: 0.2s; }
+  .thinking-dot:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes thinking {
+    0%, 60%, 100% { opacity: 0.3; transform: translateY(0); }
+    30% { opacity: 1; transform: translateY(-2px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thinking-dot { animation: none; opacity: 0.55; }
+  }
+
+  /* While a question is in flight the bubble above is the signal. Turbo's bar
+     would say the same thing a second time, at the top of the window, away from
+     the question it refers to. Other navigations keep it. */
+  html.asking .turbo-progress-bar {
+    display: none;
+  }
+
+  /* Status chips. Pending and failed have to read differently at a glance:
+     the live Turbo Stream flip is the only feedback an upload gives. */
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10.5px] uppercase tracking-[0.06em];
+  }
+  .chip-processed {
+    @apply border-accent-soft bg-accent-soft text-accent;
+  }
+  .chip-pending {
+    @apply border-flag-line bg-flag-soft text-flag;
+  }
+  .chip-failed {
+    @apply border-alert-line bg-alert-soft text-alert;
+  }
+}

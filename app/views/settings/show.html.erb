@@ -1,0 +1,118 @@
+<% content_for :title, "Settings" %>
+
+<div class="mx-auto max-w-2xl px-5 py-10">
+  <h1 class="text-xl font-semibold tracking-tight">Settings</h1>
+
+  <section class="mt-8">
+    <h2 class="text-[15px] font-semibold">Search model</h2>
+    <p class="mt-1.5 text-[13px] text-muted">
+      How your documents are read so that questions can be matched to them. Every option
+      here has been tested against a fixed set of questions, and the score is what it got.
+    </p>
+
+    <% if @rebuilding.positive? %>
+      <p class="mt-4 rounded-lg border border-line bg-tone px-4 py-3 text-[13px] text-muted">
+        <span class="font-medium text-ink"><%= @rebuilding %> of <%= @documents %></span>
+        <%= "document".pluralize(@documents) %> still to rebuild. Answers may be incomplete until this finishes.
+        <%= link_to "See progress", documents_path, class: "text-accent no-underline hover:underline" %>
+      </p>
+    <% end %>
+
+    <% if admin? %>
+      <%= form_with url: settings_path, method: :patch, data: { controller: "reembed", reembed_target: "form" },
+                    class: "mt-5 space-y-4" do |f| %>
+        <div>
+          <%= label_tag "account_embedding_model", "Model", class: "label" %>
+          <%= select_tag "account[embedding_model]",
+                options_for_select(@models.map { |model| [ model.label, model.id ] }, @chosen),
+                class: "field mt-1.5" %>
+        </div>
+
+        <ul class="space-y-1.5 text-[12.5px] text-faint">
+          <% @models.each do |model| %>
+            <li>
+              <span class="font-medium text-muted"><%= model.label %></span> found the right document first in
+              <%= model.ranked_first %> of <%= model.questions %> test questions, measured <%= model.measured_on %>.
+            </li>
+          <% end %>
+        </ul>
+
+        <button type="button" class="btn" data-action="reembed#open">Apply and rebuild</button>
+
+        <%# Not data-turbo-confirm: that is window.confirm, one line of text with no
+            room to say what the rebuild costs or how long answers stay unreliable. %>
+        <dialog data-reembed-target="dialog"
+                class="max-w-md rounded-xl border border-line bg-canvas p-0 text-ink backdrop:bg-black/40">
+          <div class="p-5">
+            <h3 class="text-[15px] font-semibold">
+              Rebuild search for <%= pluralize(@documents, "document") %>?
+            </h3>
+            <div class="mt-3 space-y-2.5 text-[13px] text-muted">
+              <p>
+                Every document will be read again from scratch. Search is built on that
+                reading, so this is what makes a different model take effect, and it is also
+                how documents that failed to process get repaired.
+              </p>
+              <p class="rounded-lg border border-alert-line bg-alert-soft px-3 py-2 text-alert">
+                Search stays up, but only covers documents that have already been rebuilt.
+                Until the last one finishes, answers may be incomplete and some documents
+                will not be found at all. Everyone in the organization sees this, not just you.
+              </p>
+              <p>Re-reading every document counts towards this month's usage.</p>
+            </div>
+            <div class="mt-5 flex justify-end gap-2">
+              <button type="button" class="btn-quiet" data-action="reembed#close">Cancel</button>
+              <button type="button" class="btn" data-action="reembed#confirm">Rebuild search</button>
+            </div>
+          </div>
+        </dialog>
+      <% end %>
+    <% else %>
+      <p class="mt-5 rounded-lg border border-line bg-tone px-4 py-3 text-[13px]">
+        <span class="font-medium text-ink"><%= AI::EmbeddingModels.find(@chosen)&.label || @chosen %></span>
+        <span class="text-muted">
+          &middot; found the right document first in
+          <%= AI::EmbeddingModels.find(@chosen)&.ranked_first %> of
+          <%= AI::EmbeddingModels.find(@chosen)&.questions %> test questions.
+        </span>
+        <span class="mt-1 block text-faint">Only owners and admins can change this.</span>
+      </p>
+    <% end %>
+  </section>
+
+  <%# Absent, not disabled, for an account on the shared key: a control that can
+      never apply reads as something the reader is being kept from. %>
+  <% if current_account.ai_api_key.present? %>
+    <section class="mt-10 border-t border-line pt-8">
+      <h2 class="text-[15px] font-semibold">Answering models</h2>
+      <p class="mt-1.5 text-[13px] text-muted">
+        Models this organization can answer on, beyond the ones tested here. They run on
+        your own upstream key and are billed to it. Nothing here has measured them, so
+        the composer shows them by their id rather than a name.
+      </p>
+
+      <% if admin? %>
+        <%= form_with url: settings_models_path, method: :patch, class: "mt-5 space-y-4" do %>
+          <div>
+            <%= label_tag "account_generation_models", "One model id per line", class: "label" %>
+            <%= text_area_tag "account[generation_models]", @named_models.join("\n"), rows: 4,
+                  spellcheck: false, class: "field mt-1.5 font-mono text-[13px]",
+                  placeholder: "anthropic/claude-sonnet-4" %>
+          </div>
+          <p class="text-[12.5px] text-faint">
+            An id the upstream does not serve fails the question it was asked of, and nothing
+            before it. Removing one leaves conversations that chose it answering on the default.
+          </p>
+          <%= submit_tag "Save models", class: "btn" %>
+        <% end %>
+      <% else %>
+        <ul class="mt-5 space-y-1.5 text-[13px] text-muted">
+          <% @named_models.each do |id| %>
+            <li class="font-mono text-[12.5px]"><%= id %></li>
+          <% end %>
+          <li class="text-faint">Only owners and admins can change this.</li>
+        </ul>
+      <% end %>
+    </section>
+  <% end %>
+</div>

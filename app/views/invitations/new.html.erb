@@ -1,0 +1,29 @@
+<% content_for :title, "Invite a teammate" %>
+
+<div class="mx-auto max-w-md px-5 py-12">
+  <h1 class="text-xl font-semibold tracking-tight">Invite a teammate</h1>
+  <p class="mt-2 text-[13px] text-muted">They join this organization only, and the link works for the invited address alone.</p>
+
+  <%= form_with model: @invitation, url: invitations_path, class: "mt-6 space-y-4" do |f| %>
+    <% if @invitation.errors.any? %>
+      <p class="rounded-lg border border-alert-line bg-alert-soft px-3 py-2 text-[13px] text-alert">
+        <%= @invitation.errors.full_messages.to_sentence %>
+      </p>
+    <% end %>
+
+    <div>
+      <%= f.label :email, class: "label" %>
+      <%= f.email_field :email, class: "field mt-1" %>
+    </div>
+
+    <div>
+      <%= f.label :role, class: "label" %>
+      <%= f.select :role, Invitation.roles.keys, {}, class: "field mt-1" %>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <%= f.submit "Send invitation", class: "btn" %>
+      <%= link_to "Cancel", invitations_path, class: "text-[13px] text-muted no-underline hover:text-ink" %>
+    </div>
+  <% end %>
+</div>

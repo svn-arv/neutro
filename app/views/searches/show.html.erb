@@ -1,0 +1,35 @@
+<% content_for :title, "Search" %>
+
+<div class="mx-auto max-w-3xl px-5 py-10">
+  <h1 class="text-xl font-semibold tracking-tight">Search</h1>
+  <p class="mt-1 text-[13px] text-muted">Passages, not answers. Ask if you want it read for you.</p>
+
+  <%= form_with url: search_path, method: :get, class: "mt-5 flex gap-2" do |f| %>
+    <%= f.text_field :q, value: @query, autofocus: true, autocomplete: "off",
+          placeholder: "e.g. voucher expiry logic", class: "field" %>
+    <%= f.submit "Search", class: "btn" %>
+  <% end %>
+
+  <% if @query.present? %>
+    <% if @results.any? %>
+      <p class="label mt-8"><%= pluralize(@results.size, "passage") %></p>
+      <ul class="mt-2 space-y-3">
+        <% @results.each do |chunk| %>
+          <li class="rounded-xl border border-line p-4">
+            <div class="flex items-baseline gap-2">
+              <%= link_to chunk.document.title, document_path(chunk.document), class: "text-[13px] font-semibold text-ink no-underline hover:underline" %>
+              <% if chunk.heading_path.present? %>
+                <span class="truncate font-mono text-[10.5px] text-muted"><%= chunk.heading_path %></span>
+              <% end %>
+            </div>
+            <p class="mt-2 whitespace-pre-line border-l-[3px] border-line pl-3 text-[13px] text-muted"><%= truncate(chunk.content, length: 420, separator: " ") %></p>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="mt-8 rounded-xl border border-dashed border-line bg-tone px-5 py-8 text-center text-[13px] text-muted">
+        Nothing indexed matches that yet. Upload more knowledge, or wait for pending documents to finish processing.
+      </p>
+    <% end %>
+  <% end %>
+</div>

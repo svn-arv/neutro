@@ -1,0 +1,5 @@
+<%# One shape for a question bubble, rendered both by the server for a recorded
+    message and by the composer for one still in flight. Kept in a partial so the
+    optimistic bubble cannot drift from the real one and visibly change shape the
+    moment the answer lands. %>
+<p class="mt-6 ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-ink px-4 py-2.5 text-[13.5px] whitespace-pre-line text-on-fill"><%= content %></p>

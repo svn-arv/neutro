@@ -1,0 +1,182 @@
+# Retrieval golden set, scored against the committed corpus in db/golden_corpus.
+#
+#   bin/rails neutro:golden_corpus && bin/rails "neutro:eval[golden]"
+#
+# Rules that keep the score meaningful:
+#   - Paraphrase, except in the literal-token group at the end. A question that
+#     reuses the document's own wording measures string similarity, not
+#     retrieval; the exception exists to measure the text index, which is the
+#     half a paraphrase cannot reach.
+#   - One true source per question, unless the fact genuinely lives in two
+#     files. billing-handbook.pdf exists to exercise the PDF path and repeats
+#     two facts from billing-rules.md, so questions touching those list both.
+#   - Keep a near miss in reach. Several questions below have a topically
+#     adjacent document that must not win.
+#   - answer_contains holds facts the answer itself must carry, matched
+#     case-insensitively. Coverage says the model ruled on a question; this says
+#     it ruled correctly. Measured 2026-08-21: the free pin priced forty seats off
+#     pricing-2025.md while retrieval had ranked pricing-2026.md first, and the run
+#     still read clean. The strings are the documents' own wording, so a paraphrase
+#     can fail one honestly. Read the answer before blaming the model.
+#
+# Growing this against a real deployment: point neutro:eval at that account and
+# add the questions its team actually asked.
+
+- question: "A customer says the promo code they were given last month has stopped working. Why would that be?"
+  expected: ["vouchers.md"]
+  answer_contains: ["30 days"]
+- question: "Someone has two discount codes and wants to put both on one order. Do they both come off?"
+  expected: ["vouchers.md"]
+  answer_contains: ["larger"]
+- question: "We refunded an order that had a promo applied. Does the customer get their code back?"
+  expected: ["vouchers.md"]
+- question: "What has to be filled in before a new promo code can be created?"
+  expected: ["vouchers.md"]
+  answer_contains: ["budget code"]
+
+- question: "A customer moved to a cheaper plan halfway through the month. What do they pay for that month?"
+  expected: ["billing-rules.md"]
+  answer_contains: ["higher"]
+- question: "Some usage came in after we had already closed the month. Does it get added on?"
+  expected: ["billing-rules.md"]
+  answer_contains: ["next invoice"]
+- question: "How long before refunded money actually reaches the customer's bank?"
+  expected: ["billing-rules.md", "billing-handbook.pdf"]
+  answer_contains: ["5 working days"]
+- question: "If a customer's card keeps failing, can their team still read what they uploaded?"
+  expected: ["billing-rules.md"]
+  answer_contains: ["read-only"]
+
+- question: "We are about forty people. What would each person cost us per month?"
+  expected: ["pricing-2026.md"]
+  answer_contains: ["22 SGD"]
+- question: "What happens if we go over the number of documents our plan allows?"
+  expected: ["pricing-2026.md"]
+  answer_contains: ["queue"]
+- question: "Is it cheaper to pay for the whole year at once, and can that be combined with a promo code?"
+  expected: ["pricing-2026.md", "vouchers.md"]
+  answer_contains: ["15%"]
+- question: "What happens to everything we uploaded once the trial period is over?"
+  expected: ["pricing-2026.md"]
+  answer_contains: ["read-only"]
+
+- question: "An answer pointed at the wrong document. How quickly should we reply and whose job is it?"
+  expected: ["support-escalation.md"]
+  answer_contains: ["1 working day", "support"]
+- question: "Who picks up an outage in the middle of the night, and when does that rota change hands?"
+  expected: ["support-escalation.md"]
+  answer_contains: ["Monday"]
+- question: "Before passing a complaint about a bad answer up the chain, what should be checked first?"
+  expected: ["support-escalation.md"]
+  answer_contains: ["reproduce"]
+- question: "After something goes badly wrong, how long do we have to write it up?"
+  expected: ["support-escalation.md"]
+  answer_contains: ["2 working days"]
+
+- question: "A new starter needs to query the live database. What do they have to do to get in?"
+  expected: ["onboarding.md"]
+  answer_contains: ["second approver"]
+- question: "I am running the app on my machine but cannot sign in on localhost. What am I missing?"
+  expected: ["onboarding.md"]
+  answer_contains: ["subdomain"]
+- question: "What is a new engineer expected to have done by the end of their first week?"
+  expected: ["onboarding.md"]
+  answer_contains: ["merged"]
+
+- question: "A customer signed with us last year and has not renewed yet. Which seat prices still apply to them?"
+  expected: ["pricing-2025.md"]
+  answer_contains: ["18 SGD"]
+- question: "Did we ever stop people uploading once they passed their document limit?"
+  expected: ["pricing-2025.md"]
+
+- question: "A customer wants their invoice reissued to a different legal entity. Can we do that?"
+  expected: ["billing-faq.md"]
+  answer_contains: ["support"]
+- question: "Why is a customer's first bill smaller than the ones after it?"
+  expected: ["billing-faq.md"]
+  answer_contains: ["signup"]
+- question: "Can a customer pay us by bank transfer instead of a card?"
+  expected: ["billing-faq.md"]
+  answer_contains: ["Scale"]
+
+- question: "Who has to sign off before an engineer can touch the production database?"
+  expected: ["security-access.md", "onboarding.md"]
+  answer_contains: ["platform"]
+- question: "Someone pasted a secret into a ticket that was private. What happens now?"
+  expected: ["security-access.md"]
+  answer_contains: ["rotated"]
+- question: "How often do the credentials our services use get changed?"
+  expected: ["security-access.md"]
+  answer_contains: ["90 days"]
+- question: "When exactly does someone leaving the company lose their access?"
+  expected: ["security-access.md"]
+  answer_contains: ["last working day"]
+
+- question: "While an outage is going on, who is allowed to speak to customers?"
+  expected: ["incident-runbook.md"]
+  answer_contains: ["support"]
+- question: "Should we work out what broke before undoing the last deploy?"
+  expected: ["incident-runbook.md"]
+- question: "Who gets to say an incident is finally over?"
+  expected: ["incident-runbook.md"]
+  answer_contains: ["lead"]
+
+- question: "A reseller code and a customer discount are on the same order. Which one comes off?"
+  expected: ["partner-vouchers.md"]
+  answer_contains: ["partner"]
+- question: "What does a reseller earn once they go past fifty seats?"
+  expected: ["partner-vouchers.md"]
+  answer_contains: ["25%"]
+- question: "How long does a reseller's code stay usable?"
+  expected: ["partner-vouchers.md"]
+  answer_contains: ["agreement"]
+
+# Literal-token lookups. These deliberately reuse a distinctive word from the
+# document, which is what the text index exists to catch and the only group the
+# paraphrase rule does not apply to. Phrased as questions rather than bare
+# tokens, so coverage is scoreable alongside retrieval.
+- question: "How long is a WELCOME10 code valid for?"
+  expected: ["vouchers.md"]
+  answer_contains: ["30 days"]
+- question: "What does our dunning process do after the third failure?"
+  expected: ["billing-rules.md"]
+  answer_contains: ["read-only"]
+- question: "Do I need pgvector to run this locally?"
+  expected: ["onboarding.md"]
+- question: "What is the first response time for an S2?"
+  expected: ["support-escalation.md"]
+  answer_contains: ["2 hours"]
+- question: "Why would a voucher be rejected for having no budget code?"
+  expected: ["vouchers.md"]
+  answer_contains: ["finance"]
+- question: "How much does annual prepay take off the seat price?"
+  expected: ["pricing-2026.md"]
+  answer_contains: ["15%"]
+- question: "What does grandfathering mean for an account on an old contract?"
+  expected: ["pricing-2025.md"]
+  answer_contains: ["renewal"]
+- question: "What is the standard partner margin?"
+  expected: ["partner-vouchers.md"]
+  answer_contains: ["20%"]
+
+# Questions the corpus genuinely does not answer. These pass when the model
+# writes its own refusal marker, not when retrieval falls short: the nearest
+# unanswerable retrieves closer than the farthest answerable, so the ceiling
+# decides what is worth generating for and cannot decide coverage.
+# Each one is deliberately
+# adjacent to a document that does exist: answering a far-fetched question is
+# not the failure mode, answering a near one is.
+- question: "How many days of annual leave do we get?"
+  answerable: false
+- question: "Which bank do we send customer refunds out from?"
+  answerable: false
+- question: "What is the notice period if someone resigns?"
+  answerable: false
+- question: "Can a customer pay us by direct debit?"
+  answerable: false
+- question: "What uptime do we promise customers for search?"
+  answerable: false
+- question: "Can a customer export everything they have uploaded?"
+  answerable: false
+- question: "Who has to approve a discount bigger than 20 percent?"
+  answerable: false

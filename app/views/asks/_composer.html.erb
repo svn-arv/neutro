@@ -1,0 +1,26 @@
+<%# Broadcast replaces composer so Stop button clears immediately, not after navigation. %>
+<div id="ask-composer" class="flex gap-2 border-t border-line px-6 py-4">
+  <%= form_with url: ask_path, method: :post, class: "flex flex-1 gap-2" do |f| %>
+    <%# Absent when blank or on home page; triggers new conversation. %>
+    <%= hidden_field_tag :conversation_id, conversation.id if conversation %>
+    <%= f.text_field :q, autofocus: true, autocomplete: "off", disabled: pending,
+          placeholder: pending ? "Answering the last question…" : "Ask anything your team has written down",
+          class: "field disabled:opacity-60" %>
+    <%# Per-conversation, stateless; named models show golden-set score, custom show raw id. %>
+    <%= select_tag :generation_model,
+          options_for_select(account.available_generation_models.map { |model| [ model.label, model.id ] },
+                             conversation&.generation_model),
+          disabled: pending, class: "field w-auto shrink-0 disabled:opacity-60",
+          aria: { label: "Model answering this conversation" } %>
+    <%= f.submit "Ask", class: "btn" unless pending %>
+  <% end %>
+
+  <% if pending %>
+    <%= button_to stop_conversation_path(conversation), method: :post, class: "btn shrink-0",
+          aria: { label: "Stop answering" } do %>
+      <svg viewBox="0 0 24 24" fill="currentColor" class="size-3.5" aria-hidden="true">
+        <rect x="7" y="7" width="10" height="10" rx="2" />
+      </svg>
+    <% end %>
+  <% end %>
+</div>

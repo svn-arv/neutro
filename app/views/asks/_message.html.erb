@@ -1,0 +1,82 @@
+<%# Thread row and broadcast target. Server rendering lets pending question survive switching threads.
+    `linked` defaults to true because broadcast replaces newest answer only. %>
+<div id="<%= dom_id(message) %>">
+  <% if message.question? %>
+    <%= render "question", content: message.content %>
+
+  <% elsif message.pending? && message.content.present? %>
+    <%# Answer so far. Citations unlinked; sources attach on settle, marker would be dangling. %>
+    <div class="answer mt-4 w-fit max-w-[92%] rounded-2xl rounded-bl-sm border border-line bg-canvas px-4 py-3 text-[13.5px]"
+         aria-busy="true">
+      <%= AnswerHtml.call(message.content, linked: false) %>
+    </div>
+
+  <% elsif message.pending? %>
+    <div class="mt-4 flex w-fit items-center gap-1.5 rounded-2xl rounded-bl-sm border border-line bg-canvas px-4 py-3.5"
+         role="status" aria-label="Writing the answer">
+      <span class="thinking-dot"></span>
+      <span class="thinking-dot"></span>
+      <span class="thinking-dot"></span>
+    </div>
+
+  <% elsif message.answered? %>
+    <div class="answer mt-4 w-fit max-w-[92%] rounded-2xl rounded-bl-sm border border-line bg-canvas px-4 py-3 text-[13.5px]">
+      <%= AnswerHtml.call(message.content, linked: local_assigns.fetch(:linked, true)) %>
+    </div>
+    <%# Safe in broadcast: owned_by scope reaches only asker, state from row not request. %>
+    <% rated = message.query&.helpful %>
+    <div class="mt-1.5 flex items-center gap-3 text-[11.5px]">
+      <%= button_to "Helpful", rate_answer_path(message), params: { rating: "helpful" },
+            class: rated == true ? "cursor-pointer font-semibold text-accent" : "cursor-pointer font-medium text-faint transition hover:text-muted" %>
+      <%= button_to "Not helpful", rate_answer_path(message), params: { rating: "unhelpful" },
+            class: rated == false ? "cursor-pointer font-semibold text-flag" : "cursor-pointer font-medium text-faint transition hover:text-muted" %>
+    </div>
+
+  <% elsif message.declined? %>
+    <div class="mt-4 w-fit max-w-[92%] rounded-2xl rounded-bl-sm border border-flag-line bg-flag-soft px-4 py-3 text-[13.5px] text-flag">
+      <%# Model's refusal when present; confidence gate declined if empty. %>
+      <% if message.content.present? %>
+        <%= AnswerHtml.call(message.content, linked: local_assigns.fetch(:linked, true)) %>
+      <% else %>
+        <p><strong class="font-semibold">Not in the knowledge base yet.</strong>
+        No document answers this confidently, so no answer was invented.</p>
+      <% end %>
+      <% if message.sources.any? %>
+        <p class="mt-2">Nearest documents:
+          <% live = live_document_content_dates(message.sources) %>
+          <%= safe_join(message.sources.uniq { |s| s["document_id"] }.first(3).map { |s|
+                live.key?(s["document_id"]) ? link_to(s["title"], document_path(s["document_id"]), class: "underline") : s["title"] }, ", ") %>
+        </p>
+      <% end %>
+    </div>
+
+  <% elsif message.capped? || message.restricted? %>
+    <div class="mt-4 w-fit max-w-[92%] rounded-2xl rounded-bl-sm border border-flag-line bg-flag-soft px-4 py-3 text-[13.5px] text-flag">
+      <%# Capped clears by itself; restricted doesn't. Can't share sentence or confuse timing. %>
+      <% if message.restricted? %>
+        <p><strong class="font-semibold">Asking is turned off for this account.</strong>
+        Your question is saved, and you can still read and search everything here. An admin can turn it back on.</p>
+      <% else %>
+        <%# Two exhaustions, one status: account cap (top-up clears) vs daily cap (day clears). %>
+        <p><strong class="font-semibold">The AI allowance is used up.</strong>
+        Your question and the documents it found are kept. Asking again will not work until the daily allowance resets or more credit is added.</p>
+      <% end %>
+      <% if message.sources.any? %>
+        <p class="mt-2">It would have read:
+          <% live = live_document_content_dates(message.sources) %>
+          <%= safe_join(message.sources.uniq { |s| s["document_id"] }.first(3).map { |s|
+                live.key?(s["document_id"]) ? link_to(s["title"], document_path(s["document_id"]), class: "underline") : s["title"] }, ", ") %>
+        </p>
+      <% end %>
+    </div>
+
+  <% elsif message.stopped? %>
+    <p class="mt-2 text-[12px] text-faint">You stopped this one. The question is kept; no answer was recorded.</p>
+
+  <% else %>
+    <div class="mt-4 w-fit max-w-[92%] rounded-2xl rounded-bl-sm border border-alert-line bg-alert-soft px-4 py-3 text-[13.5px] text-alert">
+      <p><strong class="font-semibold">That answer did not come back.</strong>
+      Something failed while writing it. Your question is still here, so you can ask it again.</p>
+    </div>
+  <% end %>
+</div>

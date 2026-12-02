@@ -1,0 +1,23 @@
+<div class="mx-auto flex h-full max-w-xl flex-col justify-center px-5 py-16">
+  <h1 class="text-2xl font-semibold tracking-tight"><%= current_account.name %></h1>
+  <p class="mt-1.5 text-[13.5px] text-muted">
+    Everything your team has written down, answerable in one place, with the source
+    attached to every answer.
+  </p>
+
+  <%= form_with url: ask_path, method: :post, class: "mt-7 flex gap-2" do |f| %>
+    <%= f.text_field :q, autofocus: true, autocomplete: "off",
+          placeholder: "Ask anything your team has written down", class: "field" %>
+    <%# No "Thinking…" swap: this post records the question and redirects, and
+        the waiting now happens in the thread it lands in. %>
+    <%= f.submit "Ask", class: "btn" %>
+  <% end %>
+
+  <div class="mt-4 flex items-center gap-4 text-[13px]">
+    <%= link_to "Search passages", search_path, class: "text-muted no-underline hover:text-ink" %>
+    <%= link_to "Documents", documents_path, class: "text-muted no-underline hover:text-ink" %>
+    <% if current_membership.owner? || current_membership.admin? %>
+      <%= link_to "Invite teammates", invitations_path, class: "text-muted no-underline hover:text-ink" %>
+    <% end %>
+  </div>
+</div>

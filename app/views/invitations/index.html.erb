@@ -1,0 +1,39 @@
+<% content_for :title, "Team" %>
+
+<div class="mx-auto max-w-2xl px-5 py-10">
+  <div class="flex items-baseline justify-between">
+    <h1 class="text-xl font-semibold tracking-tight">Team</h1>
+    <% if admin? %>
+      <%= link_to "Invite a teammate", new_invitation_path, class: "btn" %>
+    <% end %>
+  </div>
+
+  <p class="label mt-6"><%= pluralize(@memberships.size, "member") %></p>
+  <ul class="mt-2 divide-y divide-line rounded-xl border border-line">
+    <% @memberships.each do |membership| %>
+      <li class="flex items-center gap-3 px-4 py-3">
+        <span class="grid size-7 shrink-0 place-items-center rounded-full bg-accent-soft text-[11px] font-bold text-accent">
+          <%= membership.user.email.first.upcase %>
+        </span>
+        <span class="truncate text-[13.5px]"><%= membership.user.email %></span>
+        <span class="label ml-auto shrink-0"><%= membership.role %></span>
+      </li>
+    <% end %>
+  </ul>
+
+  <% if admin? %>
+    <p class="label mt-8">Pending invitations</p>
+    <% if @invitations.any? %>
+      <ul class="mt-2 divide-y divide-line rounded-xl border border-line">
+        <% @invitations.each do |invitation| %>
+          <li class="flex items-center gap-3 px-4 py-3">
+            <span class="truncate text-[13.5px] text-muted"><%= invitation.email %></span>
+            <span class="label ml-auto shrink-0"><%= invitation.role %></span>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="mt-2 text-[13px] text-faint">None outstanding.</p>
+    <% end %>
+  <% end %>
+</div>

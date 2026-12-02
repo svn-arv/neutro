@@ -1,0 +1,5 @@
+<%# Broadcast target for live status changes: the id has to stay dom_id(document, :status). %>
+<span id="<%= dom_id(document, :status) %>" class="flex items-center gap-2">
+  <span class="chip chip-<%= document.status %>"><%= document.status %></span>
+  <span class="font-mono text-[10.5px] text-faint"><%= document.source_filename %> · v<%= document.version %></span>
+</span>

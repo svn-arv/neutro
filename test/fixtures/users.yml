@@ -1,0 +1,6 @@
+# Intentionally empty.
+#
+# Tests create users explicitly in `setup`: Devise needs a real password to
+# generate a valid encrypted_password, which static fixtures can't provide.
+# Active rows here would also collide on the unique email index, so this file
+# stays comment-only.

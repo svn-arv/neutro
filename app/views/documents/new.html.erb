@@ -1,0 +1,28 @@
+<% content_for :title, "Upload" %>
+
+<div class="mx-auto max-w-md px-5 py-12">
+  <h1 class="text-xl font-semibold tracking-tight">Upload knowledge</h1>
+  <p class="mt-2 text-[13px] text-muted">
+    A <span class="font-mono text-[12px]">.md</span> or
+    <span class="font-mono text-[12px]">.pdf</span> file, or a
+    <span class="font-mono text-[12px]">.zip</span> of your docs folder. Re-uploading an
+    unchanged file costs nothing; a changed one is versioned and re-embedded.
+  </p>
+  <p class="mt-1.5 text-[12px] text-faint">
+    PDFs are cited by page, since they carry no headings to cite instead. A scan with no
+    text layer needs OCR first and will be refused.
+  </p>
+  <p class="mt-1.5 text-[12px] text-faint">
+    Or <%= link_to "import a Google Drive folder", drive_path, class: "text-accent no-underline hover:underline" %>,
+    which lists what it found before importing anything.
+  </p>
+
+  <%= form_with url: documents_path, multipart: true, class: "mt-6 space-y-4" do |f| %>
+    <%= f.file_field "document[file]", accept: ".md,.pdf,.zip",
+          class: "block w-full rounded-lg border border-dashed border-line bg-tone p-4 text-[13px] text-muted file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-ink file:px-3 file:py-1.5 file:text-[13px] file:font-medium file:text-on-fill" %>
+    <div class="flex items-center gap-3">
+      <%= f.submit "Upload", class: "btn" %>
+      <%= link_to "Cancel", documents_path, class: "text-[13px] text-muted no-underline hover:text-ink" %>
+    </div>
+  <% end %>
+</div>

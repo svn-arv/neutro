@@ -1,0 +1,20 @@
+<% content_for :title, @document.title %>
+<%= turbo_stream_from current_account, :documents %>
+
+<div class="mx-auto max-w-3xl px-5 py-10">
+  <%= link_to documents_path, class: "text-[13px] text-muted no-underline hover:text-ink" do %>&larr; All documents<% end %>
+
+  <h1 class="mt-3 text-2xl font-semibold tracking-tight"><%= @document.title %></h1>
+  <div class="mt-2"><%= render "status", document: @document %></div>
+
+  <article class="mt-7 whitespace-pre-wrap border-t border-line pt-7 text-[14px] leading-7"><%= @document.body %></article>
+
+  <div class="mt-9 flex items-center gap-3">
+    <%= link_to "Edit document", edit_document_path(@document), class: "btn-quiet" %>
+    <% if deletable?(@document) %>
+      <%= button_to "Delete document", document_path(@document), method: :delete,
+            form: { data: { turbo_confirm: "Delete #{@document.title}? Answers that cited it keep their text." } },
+            class: "btn-quiet text-flag" %>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,28 @@
+<% content_for :title, "Your organizations" %>
+
+<div class="mx-auto max-w-md px-5 py-14">
+  <h1 class="text-xl font-semibold tracking-tight">Your organizations</h1>
+
+  <% if @accounts.any? %>
+    <ul class="mt-6 space-y-2">
+      <% @accounts.each do |account| %>
+        <li>
+          <%= link_to tenant_root_url(subdomain: account.subdomain),
+                class: "flex items-center gap-3 rounded-xl border border-line px-4 py-3 no-underline transition hover:border-accent hover:bg-accent-soft" do %>
+            <span class="grid size-7 shrink-0 place-items-center rounded-full bg-accent-soft text-[11px] font-bold text-accent">
+              <%= account.name.first.upcase %>
+            </span>
+            <span class="text-[13.5px] font-medium"><%= account.name %></span>
+            <span class="ml-auto font-mono text-[10.5px] text-faint"><%= account.subdomain %></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="mt-6 rounded-xl border border-dashed border-line bg-tone px-5 py-8 text-center text-[13px] text-muted">
+      You don't belong to an organization yet.
+    </p>
+  <% end %>
+
+  <%= link_to "Create an organization", new_account_path, class: "btn-quiet mt-6" %>
+</div>

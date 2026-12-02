@@ -1,0 +1,22 @@
+<% content_for :title, "Documents" %>
+<%= turbo_stream_from current_account, :documents %>
+
+<div class="mx-auto max-w-3xl px-5 py-10">
+  <div class="flex items-baseline justify-between">
+    <h1 class="text-xl font-semibold tracking-tight">Documents</h1>
+    <%= link_to "Upload", new_document_path, class: "btn" %>
+  </div>
+
+  <% if @documents.any? %>
+    <p class="label mt-6"><%= pluralize(@documents.size, "document") %></p>
+    <ul class="mt-2 divide-y divide-line rounded-xl border border-line">
+      <%= render partial: "document", collection: @documents %>
+    </ul>
+  <% else %>
+    <div class="mt-6 rounded-xl border border-dashed border-line bg-tone px-5 py-10 text-center">
+      <p class="text-[13.5px] text-muted">Nothing here yet.</p>
+      <p class="mt-1 text-[13px] text-faint">Upload a <span class="font-mono text-[12px]">.md</span> file, or a <span class="font-mono text-[12px]">.zip</span> of your docs folder to bring the whole thing at once.</p>
+      <%= link_to "Upload the first one", new_document_path, class: "btn mt-4" %>
+    </div>
+  <% end %>
+</div>

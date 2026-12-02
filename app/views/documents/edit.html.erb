@@ -1,0 +1,27 @@
+<% content_for :title, "Edit #{@document.title}" %>
+
+<div class="mx-auto max-w-3xl px-5 py-10">
+  <%= link_to document_path(@document), class: "text-[13px] text-muted no-underline hover:text-ink" do %>&larr; Back to document<% end %>
+
+  <h1 class="mt-3 text-2xl font-semibold tracking-tight">Edit <%= @document.title %></h1>
+  <p class="mt-2 text-[13px] text-muted">
+    The title is the first <span class="font-mono text-[12px]">#</span> heading. Saving re-embeds the
+    document, and re-uploading <span class="font-mono text-[12px]"><%= @document.source_filename %></span>
+    replaces whatever you write here.
+  </p>
+
+  <%= form_with model: @document, url: document_path(@document), method: :patch, class: "mt-6 space-y-4" do |f| %>
+    <% if @document.errors.any? %>
+      <p class="rounded-lg border border-alert-line bg-alert-soft px-3 py-2 text-[13px] text-alert">
+        <%= @document.errors.full_messages.to_sentence %>
+      </p>
+    <% end %>
+
+    <%= f.text_area :body, rows: 24, class: "field font-mono text-[13px] leading-6" %>
+
+    <div class="flex items-center gap-3">
+      <%= f.submit "Save", class: "btn" %>
+      <%= link_to "Cancel", document_path(@document), class: "text-[13px] text-muted no-underline hover:text-ink" %>
+    </div>
+  <% end %>
+</div>
