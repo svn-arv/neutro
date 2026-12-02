@@ -89,6 +89,6 @@ gem "neighbor", "~> 1.2"
 
 # Runtime-changeable app settings, backed by a model and cached so reads do not
 # hit the database on every request.
-gem "rails-settings-cached", "~> 2.9"
+gem "rails-settings-cached", "~> 2.10"
 
 gem "dotenv-rails", "~> 3.2", groups: [ :development, :test ]
